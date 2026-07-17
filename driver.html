@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Nearby Shared Cab Finder</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- Top Navigation Header -->
+    <header class="dashboard-header">
+        <div class="brand">
+            <i class="fa-solid fa-taxi text-gradient"></i>
+            <span class="text-gradient">Cab Share</span>
+        </div>
+        
+        <div class="user-profile" id="user-profile-widget">
+            <div class="user-info">
+                <div class="name" id="profile-name">Loading...</div>
+                <div class="rating" id="profile-rating"><i class="fa-solid fa-star"></i> 5.0</div>
+            </div>
+            <button id="logout-btn" class="btn btn-secondary btn-icon-only" title="Logout">
+                <i class="fa-solid fa-right-from-bracket"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Grid -->
+    <main class="app-grid">
+        
+        <!-- Left Side control panel (forms and details) -->
+        <section class="control-panel">
+            
+            <!-- Alert message banner -->
+            <div id="status-banner" class="alert alert-info hidden">
+                <span id="status-banner-text">Loading status...</span>
+            </div>
+
+            <!-- PANEL: DRIVER DASHBOARD (ASSIGNED BOOKINGS) -->
+            <div id="driver-section" class="card animate-fade-in">
+                <h3 class="section-title"><i class="fa-solid fa-taxi"></i> Your Assigned Bookings</h3>
+                <p style="font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: 12px;">
+                    List of bookings assigned to your driver account retrieved in real-time from the backend.
+                </p>
+                <div id="driver-rides-list" class="matches-container">
+                    <!-- Dynamic driver assigned bookings -->
+                </div>
+            </div>
+                    <div class="route-point route-pickup" id="active-pickup">Pickup Location</div>
+                    <div class="route-point route-drop" id="active-drop">Drop Location</div>
+                </div>
+
+                <div class="driver-box hidden" id="driver-details">
+                    <h5>Driver & Cab Details</h5>
+                    <div class="driver-detail-row">
+                        <div>
+                            <div class="driver-name" id="driver-name">Rajesh Kumar</div>
+                            <div class="vehicle-info" id="vehicle-info">White Toyota Camry</div>
+                        </div>
+                        <div class="eta" id="eta-info">ETA: 7 mins</div>
+                    </div>
+                </div>
+
+                <div class="passengers-section">
+                    <h4 style="font-size: 0.9rem; margin-bottom: 5px;">Riders Group</h4>
+                    <div class="passenger-list" id="passenger-list">
+                        <!-- Members dynamically loaded -->
+                    </div>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; align-items: center; font-weight: 600; padding: 10px 0; border-top: 1px solid var(--border-glass); border-bottom: 1px solid var(--border-glass); margin-bottom: 15px;">
+                    <span style="font-size: 0.85rem; color: var(--color-text-secondary);">Your Share (Split Cost)</span>
+                    <span style="font-size: 1.1rem; color: var(--color-success);" id="split-fare-val">₹0.00</span>
+                </div>
+
+                <!-- Chat System -->
+                <div class="chat-section">
+                    <div class="chat-header">
+                        <i class="fa-solid fa-comments"></i>
+                        <span>Ride Group Chat</span>
+                    </div>
+                    <div class="chat-messages" id="chat-messages">
+                        <!-- Chat bubbles dynamically inserted -->
+                    </div>
+                    <form id="chat-form" class="chat-input-area">
+                        <input type="text" id="chat-input" placeholder="Type a message..." required autocomplete="off">
+                        <button type="submit"><i class="fa-solid fa-paper-plane"></i></button>
+                    </form>
+                </div>
+
+                <!-- Cancel/Complete Actions -->
+                <div style="display: flex; gap: 10px; margin-top: 15px;">
+                    <button id="cancel-ride-btn" class="btn btn-danger btn-block">
+                        <span>Cancel Booking</span>
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                    
+                    <button id="complete-ride-btn" class="btn btn-success btn-block hidden">
+                        <span>End Ride (Mock)</span>
+                        <i class="fa-solid fa-flag-checkered"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PANEL 4: RATE MEMBERS / RIDE OVERLAY -->
+            <div id="rating-section" class="card hidden animate-fade-in">
+                <h3 class="section-title"><i class="fa-solid fa-star-half-stroke"></i> Rate Your Experience</h3>
+                <p style="font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: 15px;">
+                    Please rate your co-passengers to maintain community standards:
+                </p>
+                <div class="rating-section" id="rating-users-container">
+                    <!-- Rating selectors inserted here dynamically -->
+                </div>
+                <button id="submit-ratings-btn" class="btn btn-primary btn-block" style="margin-top: 15px;">
+                    <span>Submit Reviews</span>
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </div>
+
+        </section>
+
+        <!-- Right Side Leaflet Map -->
+        <section class="map-section">
+            <div id="map"></div>
+            
+            <div class="map-card-overlay card">
+                <h4>Interactive Routing</h4>
+                <p style="color: var(--color-text-secondary); margin-top: 4px;">
+                    Pickup, Drop locations and matched cabs will be rendered dynamically.
+                </p>
+                <div style="margin-top:8px; display:flex; gap:12px; font-size: 0.75rem;">
+                    <span><i class="fa-solid fa-circle" style="color: var(--color-info)"></i> Pickup</span>
+                    <span><i class="fa-solid fa-circle" style="color: var(--color-accent)"></i> Drop</span>
+                    <span><i class="fa-solid fa-taxi" style="color: var(--color-success)"></i> Other Cabs</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ACCEPT RIDE MODAL (For Driver) -->
+    <div id="driver-accept-modal" class="modal-overlay hidden">
+        <div class="modal-content card animate-fade-in" style="max-width: 400px; padding: 25px; margin: auto;">
+            <h3 class="section-title" style="margin-bottom: 8px;"><i class="fa-solid fa-taxi text-gradient"></i> Accept Cab Request</h3>
+            <p style="font-size: 0.85rem; color: var(--color-text-secondary); margin-bottom: 15px;">
+                Enter your vehicle details and estimated time of arrival to confirm this ride.
+            </p>
+            <form id="driver-accept-form">
+                <input type="hidden" id="accept-ride-id">
+                <div class="form-group" style="margin-bottom: 15px;">
+                    <label for="accept-vehicle" style="display: block; font-size: 0.85rem; margin-bottom: 6px;"><i class="fa-solid fa-car"></i> Vehicle Info (Plate/Model)</label>
+                    <input type="text" id="accept-vehicle" placeholder="e.g. White Swift Dzire (KA-03-HA-8877)" required style="width: 100%; box-sizing: border-box;">
+                </div>
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label for="accept-eta" style="display: block; font-size: 0.85rem; margin-bottom: 6px;"><i class="fa-solid fa-clock"></i> Estimated Arrival (ETA in mins)</label>
+                    <input type="number" id="accept-eta" placeholder="e.g. 10" min="1" max="60" required style="width: 100%; box-sizing: border-box;">
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-secondary btn-block" onclick="closeAcceptModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary btn-block">Confirm Accept</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Leaflet.js Map Library -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Authentication helper -->
+    <script src="js/auth.js"></script>
+    <!-- Application Logic -->
+    <script src="js/driver.js"></script>
+</body>
+</html>

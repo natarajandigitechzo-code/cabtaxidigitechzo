@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Nearby Shared Cab Finder</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Style Sheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-page">
+    <div class="auth-wrapper">
+        <div class="auth-container card animate-fade-in">
+            <!-- App Logo/Header -->
+            <div class="auth-header">
+                <div class="logo-icon">
+                    <i class="fa-solid fa-taxi text-gradient"></i>
+                </div>
+                <h2>Commuter Login</h2>
+                <p>Log in to search and share cab rides</p>
+            </div>
+            
+            <!-- Error Alert Box -->
+            <div id="error-alert" class="alert alert-danger hidden">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span id="error-message"></span>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="username_or_email"><i class="fa-solid fa-user"></i> Username or Email</label>
+                    <input type="text" id="username_or_email" placeholder="Enter username or email" required autocomplete="username">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password"><i class="fa-solid fa-lock"></i> Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password">
+                </div>
+                
+                <button type="submit" class="btn btn-primary btn-block">
+                    <span>Log In</span>
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                </button>
+            </form>
+            
+            <div class="auth-footer" style="display:flex; flex-direction:column; gap:10px; align-items:center;">
+                <p>New to Cab Finder? <a href="register.html" class="link" onclick="localStorage.clear()">Create an Account</a></p>
+                <p style="font-size:0.8rem; margin:0;"><a href="driver_login.html" class="link" style="color:var(--color-accent);"><i class="fa-solid fa-taxi"></i> Log In as Cab Driver instead</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script files -->
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // If already logged in, redirect to index
+            if (Auth.isLoggedIn()) {
+                window.location.href = 'index.html';
+            }
+
+            const loginForm = document.getElementById('login-form');
+            const errorAlert = document.getElementById('error-alert');
+            const errorMessage = document.getElementById('error-message');
+
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                errorAlert.classList.add('hidden');
+                
+                const username_or_email = document.getElementById('username_or_email').value;
+                const password = document.getElementById('password').value;
+
+                try {
+                    const result = await Auth.login(username_or_email, password);
+                    if (result.success) {
+                        const user = Auth.getUser();
+                        if (user && user.role === 'driver') {
+                            window.location.href = 'driver.html';
+                        } else {
+                            window.location.href = 'index.html';
+                        }
+                    } else {
+                        alert('Invalid credentials');
+                    }
+                } catch (err) {
+                    alert('Invalid credentials');
+                    console.error(err);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
